@@ -3,13 +3,13 @@
     <channel>
         <title>Sotto</title>
         <item>
-            <title>0.3.0</title>
-            <pubDate>Wed, 22 Jul 2026 10:05:49 +0900</pubDate>
-            <sparkle:version>3</sparkle:version>
-            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <title>0.4.0</title>
+            <pubDate>Sun, 26 Jul 2026 17:31:19 +0900</pubDate>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/Jabelic-Works/sotto/releases/download/v0.3.0/Sotto-0.3.0-arm64.zip" length="11575802" type="application/octet-stream" sparkle:edSignature="gzlQucrKlm6hGPVk2upDuNYhNBB0u4c5yxtS3+r/L2CBUjAg1Zy8AL45ij1zHl7PNu3LHo9SFhjFYVq9sFo7AQ=="/>
+            <enclosure url="https://github.com/Jabelic-Works/sotto/releases/download/v0.4.0/Sotto-0.4.0-arm64.zip" length="11577301" type="application/octet-stream" sparkle:edSignature="BZHjWe6xSGC2r5uQQplWXPZ/vD4tTnXnvSngrMn4mehrKHs2GwqxdgXTYe9/XfE6rzcNwTzYq26FipZeLnRDDA=="/>
         </item>
     </channel>
 </rss>
