@@ -3,10 +3,14 @@ import Foundation
 protocol TranslationEngine: Sendable {
     func prepare() async throws
     func translate(_ source: String, targetLanguage: String) async throws -> String
+    /// Releases any heavyweight resources (e.g. a loaded model) so the app's
+    /// idle memory footprint stays small. Safe to call when nothing is loaded.
+    func unload() async
 }
 
 extension TranslationEngine {
     func prepare() async throws {}
+    func unload() async {}
 }
 
 struct EchoTranslationEngine: TranslationEngine {

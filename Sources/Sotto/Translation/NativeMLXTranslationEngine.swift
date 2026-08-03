@@ -1,5 +1,6 @@
 import Foundation
 import HuggingFace
+import MLX
 import MLXHuggingFace
 import MLXLLM
 import MLXLMCommon
@@ -16,6 +17,10 @@ struct NativeMLXTranslationEngine: TranslationEngine {
 
     func prepare() async throws {
         _ = try await modelProvider.container()
+    }
+
+    func unload() async {
+        await modelProvider.unload()
     }
 
     func translate(_ source: String, targetLanguage: String) async throws -> String {
@@ -86,5 +91,15 @@ private actor NativeMLXModelProvider {
             self.loadingTask = nil
             throw error
         }
+    }
+
+    /// Drops the loaded model and returns its buffers to the OS. The model
+    /// weights are ~2.4 GB; holding them resident while idle makes Sotto a prime
+    /// target for the macOS memory-pressure killer (jetsam). The next
+    /// `container()` call reloads lazily.
+    func unload() {
+        guard cachedContainer != nil else { return }
+        cachedContainer = nil
+        MLX.Memory.clearCache()
     }
 }

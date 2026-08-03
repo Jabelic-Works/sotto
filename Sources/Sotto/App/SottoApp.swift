@@ -76,6 +76,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var clipboardMonitor: ClipboardMonitor?
     private var modelPreparationTask: Task<Void, Never>?
     private var translationTask: Task<Void, Never>?
+    private var idleUnloadTask: Task<Void, Never>?
+
+    /// Free the translation model after this much inactivity so Sotto's idle
+    /// footprint stays small and it is not killed under memory pressure.
+    private let modelIdleTimeout: Duration = .seconds(600)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -92,7 +97,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         modelPreparationTask?.cancel()
         translationTask?.cancel()
+        idleUnloadTask?.cancel()
         clipboardMonitor?.stop()
+    }
+
+    /// (Re)arms the idle timer that frees the model after `modelIdleTimeout`.
+    private func scheduleModelUnload() {
+        idleUnloadTask?.cancel()
+        let engine = translationEngine
+        let timeout = modelIdleTimeout
+        idleUnloadTask = Task { [weak self] in
+            try? await Task.sleep(for: timeout)
+            guard !Task.isCancelled else { return }
+            await engine.unload()
+            guard !Task.isCancelled, let self else { return }
+            appState.modelLoadStatus = .notStarted
+        }
+    }
+
+    private func cancelModelUnload() {
+        idleUnloadTask?.cancel()
+        idleUnloadTask = nil
     }
 
     func requestAccessibilityPermission() {
@@ -120,6 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
                 await MainActor.run {
                     self?.appState.modelLoadStatus = .ready
+                    self?.scheduleModelUnload()
                 }
             } catch is CancellationError {
                 return
@@ -155,6 +181,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func translate(_ source: String) {
         let anchor = SelectionLocator.resolvedAnchor()
         translationTask?.cancel()
+        // The model is about to be used; don't let the idle timer free it now.
+        cancelModelUnload()
         panelController.show(
             source: source,
             translation: "Translating...",
@@ -170,6 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
                 await MainActor.run {
                     self?.appState.modelLoadStatus = .ready
+                    self?.scheduleModelUnload()
                     self?.panelController.show(
                         source: source,
                         translation: translation,
