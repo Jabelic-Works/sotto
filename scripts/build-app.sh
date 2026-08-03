@@ -42,6 +42,12 @@ cp "$EXECUTABLE_PATH" "$MACOS_DIR/$PRODUCT_NAME"
 cp "$(dirname "$EXECUTABLE_PATH")/mlx.metallib" "$MACOS_DIR/mlx.metallib"
 cp "$REPO_ROOT/packaging/macos/Info.plist" "$CONTENTS_DIR/Info.plist"
 
+# App icon (referenced by CFBundleIconFile = AppIcon in Info.plist).
+ICON_ICNS="$REPO_ROOT/packaging/macos/AppIcon.icns"
+if [[ -f "$ICON_ICNS" ]]; then
+  cp "$ICON_ICNS" "$RESOURCES_DIR/AppIcon.icns"
+fi
+
 # Embed Sparkle.framework (for in-app updates) and let the executable find it.
 SPARKLE_FRAMEWORK="$REPO_ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 if [[ -d "$SPARKLE_FRAMEWORK" ]]; then
