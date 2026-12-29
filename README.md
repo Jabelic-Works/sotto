@@ -5,6 +5,8 @@ Local translation, right where you read.
 Sotto is a native macOS menu bar app. Select text in any app and press
 <kbd>Command</kbd>+<kbd>C</kbd> twice to open a translation beside the selection.
 
+See [Sotto for Linux](linux/README.md) for the experimental Wayland / Hyprland port.
+
 ## Status
 
 This repository currently contains the first interaction prototype:
